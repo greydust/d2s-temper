@@ -6,6 +6,7 @@ export function itemConfiguration(item, additional = 0) {
     throw new RangeError(`Additional affixes must be a whole number from 0 to ${maxAdditional}.`);
   }
   return {
+    cap: Math.min(10, 2 * (item.lines.reduce((n,line) => n + (line.rolls || 1), 0) + additional)),
     eligible, maxAdditional, lineCount: item.lines.length + additional,
     affixes: [...item.lines.map(line => line.label), ...Array.from({length:additional}, (_,i) => `Additional affix ${i+1}`)]
   };

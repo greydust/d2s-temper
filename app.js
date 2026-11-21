@@ -61,12 +61,16 @@ function calculate(){
   try{
     const item=selected();
     const lines=configuration().lineCount;
-    const target=lines===1?10:Number($('target').value);
+    const cap=rarity==='rare'?Math.min(10,2*lines):configuration().cap;
+    const previous=Number($('target').value);
+    options($('target'),Array.from({length:cap},(_,i)=>[i+1,`${i+1} roll${i?'s':''}`]));
+    $('target').value=String(Math.min(previous||4,cap));
+    const target=lines===1?cap:Number($('target').value);
     $('affix-field').hidden=rarity==='rare'||lines===1;
     document.querySelector('.target-row').hidden=lines===1;
     if(rarity!=='rare'&&!item)throw new Error('Select an item.');
-    result=solve(lines,target);document.querySelector('.results').hidden=false;
-    snapshot={additionalAffixes:rarity==='rare'?0:Number($('additional-affixes').value),rarity,slot:$('slot').value,affixIndex:$('affix').value,lines,target,name:rarity==='rare'?`Rare item · ${$('rare-count').value} affixes`:item.name,affix:rarity==='rare'?'Chosen affix':$('affix').selectedOptions[0].textContent,rareCount:$('rare-count').value};
+    result=solve(lines,target,cap);document.querySelector('.cost-goal').textContent=`To finish ${cap} tempers`;document.querySelector('.results').hidden=false;
+    snapshot={cap,additionalAffixes:rarity==='rare'?0:Number($('additional-affixes').value),rarity,slot:$('slot').value,affixIndex:$('affix').value,lines,target,name:rarity==='rare'?`Rare item · ${$('rare-count').value} affixes`:item.name,affix:rarity==='rare'?'Chosen affix':$('affix').selectedOptions[0].textContent,rareCount:$('rare-count').value};
     $('cost').textContent=number(result.cost);
     $('error').textContent='';$('save-message').textContent='';renderCheckpoints();
   }catch(e){$('error').textContent=e.message;result=null;snapshot=null;document.querySelector('.results').hidden=true;}
@@ -77,13 +81,13 @@ function renderCheckpoints(){
     if(row.min!==null&&row.min>last){rows.push({n:row.n,min:row.min});last=row.min;}
   }
   document.querySelector('.checkpoint-table').hidden=rows.length===0;
-  $('checkpoint-explanation').textContent=result.lineCount===1?'No resets needed. Temper to 10.':rows.length===0?'No early resets recommended.':'Reset if you have fewer target rolls than listed by that successful temper count.';
+  $('checkpoint-explanation').textContent=result.lineCount===1?`No resets needed. Temper to ${result.cap}.`:rows.length===0?'No early resets recommended.':'Reset if you have fewer target rolls than listed by that successful temper count.';
   $('checkpoints').innerHTML=rows.map(row=>`<tr><td>${row.n}</td><td>${row.min}</td></tr>`).join('');
 }
 function loadRecords(){
   try{
     const value=JSON.parse(localStorage.getItem(storageKey)||'[]');
-    records=Array.isArray(value)?value.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.affix==='string'&&Number.isFinite(x.cost)&&Number.isInteger(x.lines)&&x.lines>=1&&x.lines<=64&&Number.isInteger(x.target)&&x.target>=1&&x.target<=10&&['unique','set','runeword','rare'].includes(x.rarity)).map(x=>({...x,target:x.lines===1?10:x.target,cost:solve(x.lines,x.lines===1?10:x.target).cost})):[];
+    records=Array.isArray(value)?value.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.affix==='string'&&Number.isFinite(x.cost)&&Number.isInteger(x.lines)&&x.lines>=1&&x.lines<=64&&Number.isInteger(x.target)&&x.target>=1&&x.target<=10&&['unique','set','runeword','rare'].includes(x.rarity)).map(x=>({...x,target:x.lines===1?(x.cap||10):x.target,cost:solve(x.lines,x.lines===1?(x.cap||10):x.target,x.cap||10).cost})):[];
   }catch{records=[];$('save-message').textContent='Could not read saved plans.';}
   renderSaved();
 }

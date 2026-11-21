@@ -24,4 +24,11 @@ test('reaching target early still pays for all remaining tempers',()=>{
 });
 
 test('validates inputs',()=>{for(const args of [[0,4],[3,11],[2.5,4],[3,0],[65,4]])assert.throws(()=>solve(...args),RangeError);});
-test('catalogue has usable slots, lines and representative items',()=>{const d=JSON.parse(readFileSync(new URL('../data/items.json',import.meta.url)));assert.equal(d.items.length,578);for(const i of d.items){assert.ok(i.lines.length>0);assert.ok(['Helm','Armor','Shield','Gloves','Boots','Belt','Ring','Amulet','Weapon'].includes(i.slot));assert.ok(i.lines.every(l=>l.label&&['amount','level'].includes(l.kind)));}for(const name of ['Harlequin Crest','Enigma',"Tal Rasha’s Guardianship".replace('’',"'")])assert.ok(d.items.some(i=>i.name===name),name);const shako=d.items.find(x=>x.name==='Harlequin Crest');assert.equal(shako.lines.length,9);});
+test('catalogue has usable slots, lines and representative items',()=>{const d=JSON.parse(readFileSync(new URL('../data/items.json',import.meta.url)));assert.equal(d.items.length,594);for(const i of d.items){assert.ok(i.lines.length>0);assert.ok(['Helm','Armor','Shield','Gloves','Boots','Belt','Ring','Amulet','Weapon'].includes(i.slot));assert.ok(i.lines.every(l=>l.label&&['amount','level'].includes(l.kind)));}for(const name of ['Harlequin Crest','Enigma',"Tal Rasha’s Guardianship".replace('’',"'")])assert.ok(d.items.some(i=>i.name===name),name);const shako=d.items.find(x=>x.name==='Harlequin Crest');assert.equal(shako.lines.length,6);});
+
+test('current game caps limit completion and target rolls',()=>{
+ assert.equal(solve(1,2,2).cost,2.25);
+ assert.equal(solve(1,4,4).cost,5.5);
+ assert.throws(()=>solve(2,5,4),RangeError);
+ const r=solve(3,2,6);assert.equal(r.policy.length,7);assert.ok(Math.abs(r.cost-r.attempts-r.cleans)<1e-8);
+});

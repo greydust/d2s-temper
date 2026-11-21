@@ -5,19 +5,20 @@ const root = process.argv[2] || path.join(process.env.APPDATA, 'D2 Survivors/d2'
 const archivePath = process.argv[3] || 'D:/D2 Survivors/resources/app.asar';
 const archive=fs.readFileSync(archivePath);
 const header=JSON.parse(archive.subarray(16,16+archive.readUInt32LE(12)).toString('utf8'));
+function readArchive(name){let e=header;for(const part of name.split('/'))e=e.files[part];const start=8+archive.readUInt32LE(4)+Number(e.offset);return archive.subarray(start,start+e.size).toString('utf8');}
 const assets=header.files.desktop.files.dist.files.web.files.assets.files;
 const bundleName=Object.keys(assets).find(name=>name.startsWith('saveTransfer-')&&name.endsWith('.js'));
 if(!bundleName)throw new Error('Game item bundle not found in ASAR.');
 const entry=assets[bundleName],offset=8+archive.readUInt32LE(4)+Number(entry.offset);
 const source=archive.subarray(offset,offset+entry.size).toString('utf8');
 const data = JSON.parse(fs.readFileSync(path.join(root,'itemstats.json'),'utf8'));
-const context = vm.createContext({I:data, console});
-function section(a,b) { return source.slice(source.indexOf(a), source.indexOf(b,source.indexOf(a))); }
-vm.runInContext(section('var Tqe=.2','function Iqe') + section('function CK(', 'function wK(') + section('function rqe(', 'function OK(') + ';globalThis.roll=props=>CK(props,99,(a,b)=>Math.max(a,b));globalThis.lines=stats=>uq(stats,true);',context);
+const context = vm.createContext({L:data, console});
+function section(a,b) { const start=source.indexOf(a),end=source.indexOf(b,start);if(start<0||end<=start)throw new Error(`Unsupported game build: missing section ${a} / ${b}`);return source.slice(start,end); }
+vm.runInContext(section('var KYe=', 'function aXe(') + section('function ZJ(', 'function QJ(') + section('function wYe(', 'function nY(') + ';globalThis.roll=props=>ZJ(props,99,(a,b)=>Math.max(a,b));globalThis.lines=stats=>JY(stats,true);',context);
 // Evaluate the installed base catalogue and its type hierarchy in isolation.
 const baseContext=vm.createContext({});
-const baseStart=source.indexOf('Tq={'),baseEnd=source.indexOf(',Vq=zq.filter',baseStart);
-vm.runInContext('var '+source.slice(baseStart,baseEnd)+';globalThis.baseList=zq;globalThis.isType=Dq;',baseContext);
+const baseStart=source.indexOf('hX={'),baseEnd=source.indexOf(',jX=kX.filter',baseStart);
+vm.runInContext('var '+source.slice(baseStart,baseEnd)+';globalThis.baseList=kX;globalThis.isType=_X;',baseContext);
 const baseList=Array.from(baseContext.baseList);
 const bases=Object.fromEntries(baseList.map(base=>[base.name,{slot:base.type,type:base.itype}]));
 const extraTypes=new Set([...Object.keys(data.staffMods), 'abow','aspe','ajav','orb','ashd','head']);
@@ -40,18 +41,18 @@ function label(s) {
 }
 function makeLines(props) {
  const stats=context.roll(props);
- return Array.from(context.lines(stats),line=>({label:line.at.map(i=>label(stats[i])).filter((x,i,a)=>a.indexOf(x)===i).join(' / '), kind:line.kind,stat:stats[line.at[0]].stat}));
+ return Array.from(context.lines(stats),line=>({label:line.at.map(i=>label(stats[i])).filter((x,i,a)=>a.indexOf(x)===i).join(' / '), kind:line.kind,...line.rolls?{rolls:line.rolls}:{},stat:stats[line.at[0]].stat}));
 }
 const catalogue=[];
-for(const m of source.matchAll(/J\(`([^`]+)`,`([^`]+)`,\d+/g)) {
+for(const m of source.matchAll(/Y\(`([^`]+)`,`([^`]+)`,\d+/g)) {
  const d=data.uniques[m[1]];
  if(d && !['charm','jewel'].includes(bases[m[2]]?.slot)&&!['Annihilus','Hellfire Torch','Gheed\'s Fortune'].includes(m[1])) catalogue.push({name:m[1],base:m[2],slot:slotOf(m[2]),rarity:'unique',lines:makeLines(d.props)});
 }
-for(const m of source.matchAll(/R\(`([^`]+)`,`([^`]+)`,`([^`]+)`,\d+/g)) {
+for(const m of source.matchAll(/z\(`([^`]+)`,`([^`]+)`,`([^`]+)`,\d+/g)) {
  const d=data.setItems[m[1]];
  if(d)catalogue.push({name:m[1],base:m[3],slot:slotOf(m[3]),rarity:'set',set:m[2],lines:makeLines([...d.props,...d.alwaysOn||[]])});
 }
-for(const m of source.matchAll(/z\(`([^`]+)`,\[([^\]]+)\],\[([^\]]+)\](?:,\[([^\]]+)\])?/g)) {
+for(const m of source.matchAll(/B\(`([^`]+)`,\[([^\]]+)\],\[([^\]]+)\](?:,\[([^\]]+)\])?/g)) {
  const d=data.runewords[m[1]]; if(!d) continue;
  const runes=[...m[2].matchAll(/`([^`]+)`/g)].map(x=>x[1]);
  const types=[...m[3].matchAll(/`([^`]+)`/g)].map(x=>x[1]);
@@ -63,6 +64,7 @@ for(const m of source.matchAll(/z\(`([^`]+)`,\[([^\]]+)\],\[([^\]]+)\](?:,\[([^\
  if(types.some(x=>!['tors','helm','shld','pala','armo'].includes(x))) slots.push('Weapon');
  for(const slot of slots){const mode=slot==='Weapon'?'weapon':slot==='Shield'?'shield':'helm';catalogue.push({name:m[1],base:types.join(', '),slot,rarity:'runeword',runes,extraAffixBases:extraBases(types,excluded,slot,runes.length),lines:makeLines([...d.props,...runes.flatMap(r=>data.runes[r]?.[mode]||[])])});}
 }
-const result={version:'2026.1105.3',generated:new Date().toISOString().slice(0,10),items:catalogue.filter(x=>x.lines.length)};
+if(catalogue.filter(x=>x.rarity==='unique').length<300||catalogue.filter(x=>x.rarity==='set').length<100||catalogue.filter(x=>x.rarity==='runeword').length<80)throw new Error('Incomplete game catalogue; review extractor before writing.');
+const result={version:JSON.parse(readArchive('package.json')).version,generated:new Date().toISOString().slice(0,10),items:catalogue.filter(x=>x.lines.length)};
 fs.writeFileSync('data/items.json',JSON.stringify(result));
 console.log(`${result.items.length} item/slot combinations`,Object.fromEntries(['unique','set','runeword'].map(r=>[r,result.items.filter(x=>x.rarity===r).length])));

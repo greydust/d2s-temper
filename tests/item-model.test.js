@@ -35,3 +35,9 @@ test('a formerly single-line item switches to target selection when extra lines 
  assert.equal(itemConfiguration(item).lineCount,1);
  assert.equal(itemConfiguration(item,1).lineCount,2);
 });
+
+test('current catalogue groups resistances and retains original rolls for caps',()=>{
+ const mara=find("Mara's Kaleidoscope");assert.equal(mara.lines.length,3);assert.equal(itemConfiguration(mara).cap,6);
+ assert.equal(itemConfiguration(find("Iratha's Cuff")).cap,2);
+ assert.equal(itemConfiguration({lines:[{label:'Merged',rolls:3}]}).cap,6);
+});

@@ -1,7 +1,7 @@
 import {solve} from './solver.js';
 import {itemConfiguration} from './item-model.js';
 const $=id=>document.getElementById(id);
-const storageKey='d2s-temper-ledger-v1';
+const storageKey='d2s-temper-undo-v2';
 const number=n=>new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(n);
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let database,rarity='unique',result=null,snapshot=null,records=[],matches=[],activeOption=-1;
@@ -32,67 +32,51 @@ function items(){
   else{delete $('item').dataset.index;$('item').value='';closeItems();itemChanged();}
 }
 function itemChanged(){
-  const item=selected();$('additional-affixes').value='0';$('additional-field').hidden=true;
-  if(!item){$('item-meta').textContent='';options($('affix'),[]);result=null;snapshot=null;document.querySelector('.results').hidden=true;return;}
-  updateAffixes(false);calculate();
+  $('additional-affixes').value='0';calculate();
 }
 function configuration(){
-  const item=rarity==='rare'?{lines:Array.from({length:Number($('rare-count').value)},()=>({label:'Chosen affix'})),extraAffixBases:[]}:selected();
+  const item=rarity==='rare'?{lines:Array.from({length:Number($('rare-count').value)},()=>({label:'Eligible affix'})),extraAffixBases:[]}:selected();
   const additional=rarity==='rare'?0:Number($('additional-affixes').value);
   if(rarity!=='rare'&&$('additional-affixes').value.trim()==='')throw new Error('Enter the number of additional affixes (0 if none).');
   return itemConfiguration(item,additional);
 }
-function updateAffixes(preserve=true){
-  const previous=preserve?$('affix').value:'',config=configuration();
-  $('additional-field').hidden=!config.eligible;$('additional-affixes').max=config.maxAdditional;
-  if(rarity!=='rare'){
-    $('item-meta').textContent=config.lineCount+' temperable line'+(config.lineCount===1?'':'s');
-    options($('affix'),config.affixes.map((label,i)=>[i,label]));
-    if(previous!==''&&config.affixes[Number(previous)]!==undefined)$('affix').value=previous;
-  }
-}
 function setRarity(value){
   rarity=value;closeItems();
   document.querySelectorAll('[data-rarity]').forEach(b=>{const active=b.dataset.rarity===value;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
-  $('catalogue-fields').hidden=value==='rare';$('rare-fields').hidden=value!=='rare';$('affix-field').hidden=value==='rare';
-  if(value==='rare'){$('additional-affixes').value='0';updateAffixes();calculate();}else slots();
+  $('catalogue-fields').hidden=value==='rare';$('rare-fields').hidden=value!=='rare';
+  if(value==='rare'){$('additional-affixes').value='0';calculate();}else slots();
 }
 function calculate(){
   try{
-    const item=selected();
-    const lines=configuration().lineCount;
-    const cap=rarity==='rare'?Math.min(10,2*lines):configuration().cap;
-    const previous=Number($('target').value);
-    options($('target'),Array.from({length:cap},(_,i)=>[i+1,`${i+1} roll${i?'s':''}`]));
-    $('target').value=String(Math.min(previous||4,cap));
-    const target=lines===1?cap:Number($('target').value);
-    $('affix-field').hidden=rarity==='rare'||lines===1;
-    document.querySelector('.target-row').hidden=lines===1;
-    if(rarity!=='rare'&&!item)throw new Error('Select an item.');
-    result=solve(lines,target,cap);document.querySelector('.cost-goal').textContent=`To finish ${cap} tempers`;document.querySelector('.results').hidden=false;
-    snapshot={cap,additionalAffixes:rarity==='rare'?0:Number($('additional-affixes').value),rarity,slot:$('slot').value,affixIndex:$('affix').value,lines,target,name:rarity==='rare'?`Rare item · ${$('rare-count').value} affixes`:item.name,affix:rarity==='rare'?'Chosen affix':$('affix').selectedOptions[0].textContent,rareCount:$('rare-count').value};
+    const config=configuration(),item=rarity==='rare'?null:selected();
+    $('additional-field').hidden=!config.eligible;$('additional-affixes').max=config.maxAdditional;
+    $('item-meta').textContent=item?[item.base,item.set,item.runes?.join(' · ')].filter(Boolean).join(' / '):'';
+    result=solve(config.lineCount,config.cap);
+    $('eligible-count').textContent=config.lineCount;
+    $('temper-cap').textContent=config.cap;
     $('cost').textContent=number(result.cost);
-    $('error').textContent='';$('save-message').textContent='';renderCheckpoints();
-  }catch(e){$('error').textContent=e.message;result=null;snapshot=null;document.querySelector('.results').hidden=true;}
-}
-function renderCheckpoints(){
-  const rows=[];let last=0;
-  for(const row of result.thresholds){
-    if(row.min!==null&&row.min>last){rows.push({n:row.n,min:row.min});last=row.min;}
-  }
-  document.querySelector('.checkpoint-table').hidden=rows.length===0;
-  $('checkpoint-explanation').textContent=result.lineCount===1?`No resets needed. Temper to ${result.cap}.`:rows.length===0?'No early resets recommended.':'Reset if you have fewer target rolls than listed by that successful temper count.';
-  $('checkpoints').innerHTML=rows.map(row=>`<tr><td>${row.n}</td><td>${row.min}</td></tr>`).join('');
+    $('temper-cost').textContent=number(result.temperCost);
+    $('undo-cost').textContent=number(result.undoCost);
+    $('cost-goal').textContent=`All ${config.cap} tempers on one affix, before Hellforge`;
+    $('strategy').textContent=`Keep every hit on the affix you want. Immediately undo any hit on another affix for 3 essences, then temper again. Stop at ${config.cap} hits on your affix.`;
+    const properties=item?.affixes||[];
+    const extra=rarity==='rare'?[]:config.affixes.slice(item.lines.length).map(label=>({label,eligible:true}));
+    $('affix-list').innerHTML=[...properties,...extra].map(a=>`<li><span>${escape(a.label)}</span><span class="eligibility ${a.eligible?'eligible':''}">${a.eligible?'Eligible':'Not eligible'}</span></li>`).join('');
+    $('affixes-panel').hidden=rarity==='rare';
+    snapshot={rarity,slot:$('slot').value,additionalAffixes:rarity==='rare'?0:Number($('additional-affixes').value),lines:config.lineCount,cap:config.cap,name:item?.name||`Rare item · ${config.lineCount} affixes`};
+    document.querySelector('.results').hidden=false;
+    $('error').textContent='';$('save-message').textContent='';
+  }catch(e){$('error').textContent=e.message;result=null;snapshot=null;document.querySelector('.results').hidden=true;$('affixes-panel').hidden=true;}
 }
 function loadRecords(){
   try{
     const value=JSON.parse(localStorage.getItem(storageKey)||'[]');
-    records=Array.isArray(value)?value.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.affix==='string'&&Number.isFinite(x.cost)&&Number.isInteger(x.lines)&&x.lines>=1&&x.lines<=64&&Number.isInteger(x.target)&&x.target>=1&&x.target<=10&&['unique','set','runeword','rare'].includes(x.rarity)).map(x=>({...x,target:x.lines===1?(x.cap||10):x.target,cost:solve(x.lines,x.lines===1?(x.cap||10):x.target,x.cap||10).cost})):[];
+    records=Array.isArray(value)?value.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&Number.isInteger(x.lines)&&x.lines>=1&&x.lines<=64&&Number.isInteger(x.cap)&&x.cap>=1&&x.cap<=10&&['unique','set','runeword','rare'].includes(x.rarity)).map(x=>({...x,cost:solve(x.lines,x.cap).cost})):[];
   }catch{records=[];$('save-message').textContent='Could not read saved plans.';}
   renderSaved();
 }
 function renderSaved(){
-  $('saved-plans').innerHTML=records.length?records.map(r=>`<article class="saved-card"><span class="eyebrow">${escape(r.rarity)} / ${escape(r.lines)} LINES</span><h3>${escape(r.name)}</h3><p>${escape(r.affix)} · ${escape(r.target)} rolls</p><strong>${number(r.cost)} <small>essences</small></strong><div><button data-open="${escape(r.id)}">Open plan ↗</button><button data-delete="${escape(r.id)}" aria-label="Delete ${escape(r.name)} plan">Delete</button></div></article>`).join(''):'<div class="empty-ledger">No saved plans.</div>';
+  $('saved-plans').innerHTML=records.length?records.map(r=>`<article class="saved-card"><span class="eyebrow">${escape(r.rarity)} / ${escape(r.lines)} ELIGIBLE AFFIXES</span><h3>${escape(r.name)}</h3><p>One affix · ${escape(r.cap)} / ${escape(r.cap)} tempers</p><strong>${number(r.cost)} <small>essences</small></strong><div><button data-open="${escape(r.id)}">Open plan</button><button data-delete="${escape(r.id)}" aria-label="Delete ${escape(r.name)} plan">Delete</button></div></article>`).join(''):'<div class="empty-ledger">No saved plans for Temper + Undo.</div>';
 }
 function persist(next){
   try{localStorage.setItem(storageKey,JSON.stringify(next));records=next;renderSaved();return true;}
@@ -137,16 +121,12 @@ $('saved-plans').addEventListener('click',e=>{
     if(idx<0){$('error').textContent='Saved item not found.';return;}
     chooseItem(idx);
   }
-  $('additional-affixes').value=r.rarity==='rare'?0:r.additionalAffixes??0;updateAffixes();
-  if(r.rarity!=='rare')$('affix').value=r.affixIndex;
-  $('target').value=r.target;calculate();$('planner').scrollIntoView({behavior:'smooth'});
+  $('additional-affixes').value=r.rarity==='rare'?0:r.additionalAffixes??0;calculate();$('planner').scrollIntoView({behavior:'smooth'});
 });
 for(const b of document.querySelectorAll('[data-rarity]'))b.addEventListener('click',()=>setRarity(b.dataset.rarity));
 $('slot').addEventListener('change',items);
-$('rare-count').addEventListener('change',()=>{updateAffixes();calculate();});
-for(const id of ['affix','target'])$(id).addEventListener('change',calculate);
-$('additional-affixes').addEventListener('input',()=>{try{updateAffixes();calculate();}catch(e){$('error').textContent=e.message;result=null;snapshot=null;document.querySelector('.results').hidden=true;}});
-options($('target'),Array.from({length:10},(_,i)=>[i+1,`${i+1} roll${i?'s':''}`]));$('target').value='4';
+$('rare-count').addEventListener('change',calculate);
+$('additional-affixes').addEventListener('input',calculate);
 try{
   const response=await fetch('./data/items.json');if(!response.ok)throw new Error('Could not load items.');
   database=await response.json();setRarity('unique');$('slot').value='Helm';items();

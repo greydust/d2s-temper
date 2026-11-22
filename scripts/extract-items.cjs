@@ -39,18 +39,24 @@ function label(s) {
  const desc=data.stats[s.stat]?.pos;
  return (desc||s.stat.replace(/^item_/,'').replaceAll('_',' ')).replace(/%[+]?d|%s/g,'').replace(/\s+/g,' ').trim().replace(/^to /,'') + (s.stat.includes('perlevel')?' (per level)':'') + (s.stat.startsWith('item_skill')?` · ${data.skills[param]?.name||param}`:'');
 }
-function makeLines(props) {
+function makeProperties(props, definition = {}) {
  const stats=context.roll(props);
- return Array.from(context.lines(stats),line=>({label:line.at.map(i=>label(stats[i])).filter((x,i,a)=>a.indexOf(x)===i).join(' / '), kind:line.kind,...line.rolls?{rolls:line.rolls}:{},stat:stats[line.at[0]].stat}));
+ const groups=Array.from(context.lines(stats));
+ const lines=groups.map(line=>({label:line.at.map(i=>label(stats[i])).filter((x,i,a)=>a.indexOf(x)===i).join(' / '),kind:line.kind,...line.rolls?{rolls:line.rolls}:{},stat:stats[line.at[0]].stat}));
+ const covered=new Set(groups.flatMap(line=>Array.from(line.at)));
+ const affixes=[...lines.map(line=>({label:line.label,eligible:true})),...Array.from(stats,(stat,i)=>covered.has(i)?null:{label:label(stat),eligible:false}).filter(Boolean)];
+ for(const bonus of definition.bonus||[])for(const stat of context.roll(bonus))affixes.push({label:label(stat)+' (conditional set bonus)',eligible:false});
+ if(definition.indestructible)affixes.push({label:'Indestructible',eligible:false});
+ return {lines,affixes};
 }
 const catalogue=[];
 for(const m of source.matchAll(/Y\(`([^`]+)`,`([^`]+)`,\d+/g)) {
  const d=data.uniques[m[1]];
- if(d && !['charm','jewel'].includes(bases[m[2]]?.slot)&&!['Annihilus','Hellfire Torch','Gheed\'s Fortune'].includes(m[1])) catalogue.push({name:m[1],base:m[2],slot:slotOf(m[2]),rarity:'unique',lines:makeLines(d.props)});
+ if(d && !['charm','jewel'].includes(bases[m[2]]?.slot)&&!['Annihilus','Hellfire Torch','Gheed\'s Fortune'].includes(m[1])) catalogue.push({name:m[1],base:m[2],slot:slotOf(m[2]),rarity:'unique',...makeProperties(d.props,d)});
 }
 for(const m of source.matchAll(/z\(`([^`]+)`,`([^`]+)`,`([^`]+)`,\d+/g)) {
  const d=data.setItems[m[1]];
- if(d)catalogue.push({name:m[1],base:m[3],slot:slotOf(m[3]),rarity:'set',set:m[2],lines:makeLines([...d.props,...d.alwaysOn||[]])});
+ if(d)catalogue.push({name:m[1],base:m[3],slot:slotOf(m[3]),rarity:'set',set:m[2],...makeProperties([...d.props,...d.alwaysOn||[]],d)});
 }
 for(const m of source.matchAll(/B\(`([^`]+)`,\[([^\]]+)\],\[([^\]]+)\](?:,\[([^\]]+)\])?/g)) {
  const d=data.runewords[m[1]]; if(!d) continue;
@@ -62,7 +68,7 @@ for(const m of source.matchAll(/B\(`([^`]+)`,\[([^\]]+)\],\[([^\]]+)\](?:,\[([^\
  if(types.some(x=>['helm','armo'].includes(x)))slots.push('Helm');
  if(types.some(x=>['shld','pala','armo'].includes(x)))slots.push('Shield');
  if(types.some(x=>!['tors','helm','shld','pala','armo'].includes(x))) slots.push('Weapon');
- for(const slot of slots){const mode=slot==='Weapon'?'weapon':slot==='Shield'?'shield':'helm';catalogue.push({name:m[1],base:types.join(', '),slot,rarity:'runeword',runes,extraAffixBases:extraBases(types,excluded,slot,runes.length),lines:makeLines([...d.props,...runes.flatMap(r=>data.runes[r]?.[mode]||[])])});}
+ for(const slot of slots){const mode=slot==='Weapon'?'weapon':slot==='Shield'?'shield':'helm';catalogue.push({name:m[1],base:types.join(', '),slot,rarity:'runeword',runes,extraAffixBases:extraBases(types,excluded,slot,runes.length),...makeProperties([...d.props,...runes.flatMap(r=>data.runes[r]?.[mode]||[])],d)});}
 }
 if(catalogue.filter(x=>x.rarity==='unique').length<300||catalogue.filter(x=>x.rarity==='set').length<100||catalogue.filter(x=>x.rarity==='runeword').length<80)throw new Error('Incomplete game catalogue; review extractor before writing.');
 const result={version:JSON.parse(readArchive('package.json')).version,generated:new Date().toISOString().slice(0,10),items:catalogue.filter(x=>x.lines.length)};

@@ -56,9 +56,10 @@ function calculate(){
     $('temper-cap').textContent=config.cap;
     $('cost').textContent=number(result.cost);
     $('temper-cost').textContent=number(result.temperCost);
+    $('clear-cost').textContent=number(result.clearCost);
     $('undo-cost').textContent=number(result.undoCost);
     $('cost-goal').textContent=`All ${config.cap} tempers on one affix, before Hellforge`;
-    $('strategy').textContent=`Keep every hit on the affix you want. Immediately undo any hit on another affix for 3 essences, then temper again. Stop at ${config.cap} hits on your affix.`;
+    $('strategy').textContent=`Keep every hit on the affix you want. If the first temper hits another affix, use Clear for 1 essence and try again. Once you have a hit you want to keep, use Undo for 3 essences on any off-target hit. Stop at ${config.cap} hits on your affix.`;
     const properties=item?.affixes||[];
     const extra=rarity==='rare'?[]:config.affixes.slice(item.lines.length).map(label=>({label,eligible:true}));
     $('affix-list').innerHTML=[...properties,...extra].map(a=>`<li><span>${escape(a.label)}</span><span class="eligibility ${a.eligible?'eligible':''}">${a.eligible?'Eligible':'Not eligible'}</span></li>`).join('');
@@ -76,7 +77,7 @@ function loadRecords(){
   renderSaved();
 }
 function renderSaved(){
-  $('saved-plans').innerHTML=records.length?records.map(r=>`<article class="saved-card"><span class="eyebrow">${escape(r.rarity)} / ${escape(r.lines)} ELIGIBLE AFFIXES</span><h3>${escape(r.name)}</h3><p>One affix · ${escape(r.cap)} / ${escape(r.cap)} tempers</p><strong>${number(r.cost)} <small>essences</small></strong><div><button data-open="${escape(r.id)}">Open plan</button><button data-delete="${escape(r.id)}" aria-label="Delete ${escape(r.name)} plan">Delete</button></div></article>`).join(''):'<div class="empty-ledger">No saved plans for Temper + Undo.</div>';
+  $('saved-plans').innerHTML=records.length?records.map(r=>`<article class="saved-card"><span class="eyebrow">${escape(r.rarity)} / ${escape(r.lines)} ELIGIBLE AFFIXES</span><h3>${escape(r.name)}</h3><p>One affix · ${escape(r.cap)} / ${escape(r.cap)} tempers</p><strong>${number(r.cost)} <small>essences</small></strong><div><button data-open="${escape(r.id)}">Open plan</button><button data-delete="${escape(r.id)}" aria-label="Delete ${escape(r.name)} plan">Delete</button></div></article>`).join(''):'<div class="empty-ledger">No saved plans yet.</div>';
 }
 function persist(next){
   try{localStorage.setItem(storageKey,JSON.stringify(next));records=next;renderSaved();return true;}

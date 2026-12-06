@@ -1,4 +1,4 @@
-# Cutlass Lacerator BiS Setup
+# Phase Blade Lacerator BiS Setup
 
 `(+X)` denotes the number of tempers on that line.
 
@@ -6,37 +6,28 @@
 
 | Slot | Item | Affixes |
 | --- | --- | --- |
-| Weapon | Crafted Cutlass | 300% ED (+20), +5 All Skills, Ignore Target Defense, level 1 Lower Resist on striking, −15% Enemy Lightning Resistance, −15% Enemy Fire Resistance, 1 socket from Larzuk |
+| Weapon | Crafted Phase Blade | Draft a Dimensional Blade with 300% ED (+20), +5 All Skills, 20% chance to cast level 10 Static Field on striking, Ignore Target Defense, level 1 Lower Resist on striking, and 6 sockets. Upgrade it to Phase Blade. Put all ten pre-Hellforge tempers into ED for **2,700% ED** on success. |
 | Shield | Dream | Level 15 (+20) Holy Shock |
-| Helm | Dream | Level 15 (+20) Holy Shock |
-| Amulet | Crafted amulet | +2 (+20) All Skills, +2 Barbarian Skills, +3 Masteries, +120 Mana, level 2 Amplify Damage on striking, 15% Mana Stolen per Hit |
-| Armor | Crafted Ornate Plate | +2 (+20) All Skills, 4 sockets, 25% Crushing Blow, +20 Strength, +40 Mana, 5% Mana Stolen per Hit |
-| Belt | Arachnid Mesh | +1 (+20) All Skills |
+| Helm | Crafted Guardian Crown | Draft a Slayer Guard with +3 (+20) All Skills, +2 Barbarian Skills, +3 Combat Skills, +3 Masteries, +3 Warcries, and three sockets. Upgrade it to Guardian Crown (196 Strength required) and fill it with three Ruby Jewels of Thunder. |
+| Amulet | Crafted amulet | +2 (+20) All Skills, +2 Barbarian Skills, +3 Masteries, +3 Warcries, +30 All Resistances, level 2 Amplify Damage on striking |
+| Armor | Crafted Ornate Plate | +2 (+20) All Skills, 4 sockets, 25% Crushing Blow, +20 Strength, 200% Enhanced Defense, 5% Mana Stolen per Hit |
+| Belt | Crafted War Belt | +1 (+20) All Skills, +30 Strength, 200% Enhanced Defense, 8% Life Stolen per Hit, 80% Extra Gold, +30% Lightning Resistance |
 | Gloves | Cleglaw's Pincers | Slows Target by 25% (+4), Knockback |
 | Ring 1 | Crafted ring | +1 (+20) All Skills, +20 Strength, +120 Mana, 9% Life Stolen per Hit, 7% Mana Stolen per Hit, +15 All Resistance |
 | Ring 2 | Crafted ring | +1 (+20) All Skills, +20 Strength, +120 Mana, 9% Life Stolen per Hit, 7% Mana Stolen per Hit, +15 All Resistance |
-| Boots | Crafted boots | 15% Deadly Strike, 25% (+6) Crushing Blow, +40 (+14) Mana, 40% Faster Run/Walk, 2% Mana Stolen per Hit, 80% Extra Gold |
+| Boots | Marrowwalk | +20 (+20) Strength. Put all ten pre-Hellforge tempers into Strength for **+180 Strength** after a successful Hellforge. |
 
-### Boot tempering
+## Gear swaps
 
-- **Default.** Before Hellforge, put 3 tempers into Crushing Blow and 7 into Mana. A successful Hellforge gives the boots 85% Crushing Blow and +264 Mana. With the armor's 25%, the build has 110% listed Crushing Blow, which guarantees a proc on eligible hits from thrown axes and Twister.
-- **Run/Walk option.** If +168 boot Mana already caps your throwing speed with Mania active, use 3 Crushing Blow, 4 Mana, and 3 Faster Run/Walk tempers before Hellforge. A successful Hellforge gives 85% Crushing Blow, +168 Mana, and 136% Faster Run/Walk on the boots.
+| When | Equip | Setup |
+| --- | --- | --- |
+| 125% lightning-resist champion packs | **7/3 Slayer Guard** with the main Phase Blade | Draft −20% Enemy Lightning Resistance, +3 All Skills, +2 Barbarian Skills, +3 Masteries, +3 Combat Skills, and three sockets. Before Hellforge, put seven tempers into lightning pierce and three into All Skills. A successful Hellforge and three 8-pierce helm jewels give **156 total helm pierce** and **+9 All Skills**. Keep all six damage jewels on the main blade and use Return. With capped Conviction and active Lower Resist, the champion reaches **−87.74%** at +200 Charsi Lightning Pierce and **−100%** at +999. |
+| 168% lightning-resist unique opener | **Same 7/3 Slayer Guard and main Phase Blade** | Stay in Conviction range and keep attacking until Lower Resist lets Static Field land. With Lower Resist active, the unique reaches **97%** lightning resistance at +200 Charsi Lightning Pierce and **94%** at +999. After Static lands, switch back to the **+23 All Skills Guardian Crown** and finish with Flame Edge Frenzy for higher fire and physical hit damage. |
+| Mark of the Bear prebuff | **Metamorphosis + Beast** | Put all ten pre-Hellforge tempers into Mark of the Bear for **level 21** after a successful Hellforge. Equip both, activate Werebear from Beast, and land one hit. Swap back to combat gear. The mark lasts three minutes and caps Phase Blade weapon-skill recharge with Mania active. |
+| Burst of Speed and Enchant prebuffs | **Mania + Demon Limb** | Land hits with Mania until its level 1 (+20) Burst of Speed procs. Cast level 23 (+20) Enchant from Demon Limb, then swap back. |
+| Act boss finisher | **Laying of Hands + crafted boss Phase Blade** | Temper Laying of Hands ten times into Damage to Demons before Hellforge for **+3,150%** on success. Draft the blade as a Dimensional Blade with 300% ED, +5 All Skills, +3 Barbarian Skills, +3 Masteries, level 1 Lower Resist on striking, and six sockets. Upgrade it to Phase Blade and put all ten pre-Hellforge tempers into ED for **2,700% ED** on success. |
 
-## Backup gear
-
-| Item | Affixes |
-| --- | --- |
-| Crafted Crowbill | 300% ED (+20), +5 All Skills, +3 Barbarian Skills, 6 sockets, level 1 Lower Resist on striking, −15% Enemy Lightning Resistance |
-| Crafted Slayer Guard | Act 1–2 Possessed swap with Dream shield. Draft −20% Enemy Lightning Resistance, +2 All Skills, +2 Barbarian Skills, +3 Masteries, +3 Combat Skills, and 3 sockets. Before Hellforge, put 7 tempers into lightning pierce and 3 into All Skills. On success, the helm has −132% Enemy Lightning Resistance and +8 All Skills. Socket three −8% Enemy Lightning Resistance / 15% IAS jewels for 156 points of helm pierce. For the Static Field Cutlass variant, replace its fire pierce with 20% chance to cast level 10 Static Field on striking and keep lightning pierce and Lower Resist. |
-| Phoenix shield | Regular fire-damage swap with Dream helm and Cutlass. On a 400% ED roll, use 4 ED and 6 fire pierce tempers before Hellforge for 1,680% ED and −160% Enemy Fire Resistance. |
-| Crescent Moon Phase Blade | Static Field swap for dense, high-lightning-resistance packs. On a 220% ED roll, use 2 ED and 8 lightning pierce tempers before Hellforge for 572% ED and −259% Enemy Lightning Resistance. Use all ten tempers on lightning pierce if targeting the highest lightning resistance and prioritizing Static Field. |
-
-## Weapon set 2
-
-| Item | Skill |
-| --- | --- |
-| Mania | Level 1 (+20) Burst of Speed |
-| Demon Limb | Level 23 (+20) Enchant |
+For act bosses, open with Mark Battle Cry, the main Static Field blade, and Cleglaw's Pincers. Once Static takes the boss to 50% life, equip Laying of Hands and the boss blade, then refresh Mark.
 
 ## Mercenary
 
@@ -45,7 +36,7 @@
 | Slot | Item | Affixes |
 | --- | --- | --- |
 | Weapon | Infinity | Level 12 (+20) Conviction |
-| Helm | Any helm | +2 (+20) All Skills |
+| Helm | Krampus's Horns | +4 (+20) All Skills after a successful Hellforge, for **+24 All Skills** total. Put all ten pre-Hellforge tempers into All Skills. |
 | Armor | Any armor | +2 (+20) All Skills |
 | Amulet | Any amulet | +2 (+20) All Skills |
 | Ring 1 | Any ring | +1 (+20) All Skills |
@@ -55,14 +46,14 @@
 
 | Skill | Modifier |
 | --- | --- |
-| Frenzy | Flame Edge |
-| Lacerator | Return |
+| Frenzy | Flame Edge for the 168% lightning-resist uniques |
+| Lacerator | Return for champion and other dense packs, Storm Axes or Bullseye for bosses and ranged cleanup |
 | Double Throw | Return |
 | Stun | Crack |
 | Concentrate | Crush |
 | Howl | War Howl |
 | Taunt | Rabble |
-| Battle Cry | Contagion |
+| Battle Cry | Contagion for packs, Mark for isolated uniques and act bosses |
 | Grim Ward | Lure |
 | Battle Command | War Banner |
 
@@ -83,15 +74,13 @@
 
 - All base upgrades maxed.
 - +100 extra levels in every upgrade except Faster Cast Rate and Lightning Pierce.
-- +150 extra levels in Faster Cast Rate.
-- Lightning Pierce upgrade at level 180, for about 20 points of permanent lightning pierce.
+- Charsi Faster Cast Rate at +200.
+- Charsi Lightning Pierce at +200, for 20.744 points of permanent lightning pierce.
 
 ## Jewels
 
 | Choice | Affixes | Where to use |
 | --- | --- | --- |
-| Default | 40% Enhanced Damage, 15% Increased Attack Speed | Weapon and armor sockets |
-| Rare alternative | 30% Enhanced Damage, added Lightning Damage, added Fire Damage, and +Mana | Weapon and armor sockets |
-| Slayer Guard only | −8% Enemy Lightning Resistance, 15% Increased Attack Speed | All three sockets in the crafted helm for the Act 1–2 Possessed swap |
-
-Against enemies starting below 100% lightning resistance, capped Conviction (−150%), active level 1 Lower Resist (−31%), and level 180 permanent Lightning Pierce reduce resistance to the −100% floor on a dedicated dual Dream Cutlass. The shared Cutlass's −15% lightning resistance helps reach the breakpoints for the Slayer Guard swap.
+| Ruby Jewel of Thunder | Up to 40% Enhanced Damage and 1–100 added Lightning Damage | Default for weapon, armor, and crafted +23 All Skills helm sockets reserved for damage jewels. |
+| Rare damage upgrade | Up to 30% Enhanced Damage, 1–100 added Lightning Damage, 25–50 added Fire Damage, and +9 Strength | Replace a damage jewel when you find a strong combination. |
+| Thundering Jewel of Thunder | Up to −8% Enemy Lightning Resistance and 1–100 added Lightning Damage | All three sockets of the 7/3 Slayer Guard. |

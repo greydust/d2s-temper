@@ -17,14 +17,21 @@ current Hatred balance. Apply the default rule below when no override is given.
    screen without clicking a card. In every other case, pick the first base card.
 3. At each modifier draft, read the red handicap text. A card summoning both
    Griswold and Hephasto is better than Griswold alone, which is better than
-   none. Pick a card only if it improves the active boss handicap. If several
-   improve it, take the best one. A second Griswold does not stack into two
-   bosses. If nothing improves the handicap, choose Face The Smith. If you
-   picked an improvement, wait for the next draft and apply the same rule.
-4. Wait for The Smith and any companions to die. Use the blue Town Portal.
-   The game shows "Click again to enter" after the first click.
-5. Find Charsi at camp and use Collect. Open Trade and sell all items in the
-   inventory grid. Verify that the grid is empty, close Trade, and repeat.
+   none. If any card improves the active boss handicap, take the best one.
+   A second Griswold does not stack into two
+   bosses. Pick fight the smith.
+4. Wait for The Smith and any companions to die.
+5. Wait until the red portal appear.
+6. Open inventory. Sell farming loot, keeping the jewels listed in
+   [lacerator-bis.md](../build/barbarian/lacerator-bis.md). Use Shift-click to
+   sell when the input tool supports it. If Shift-click is unavailable, take
+   the blue Town Portal and open Charsi's **Trade → Buy Back** tab. Left-click
+   an inventory item to pick it up, then left-click an empty cell in the
+   Buy Back grid to sell it. Confirm the item moves to Buy Back and the gold
+   balance increases. Check the grid again after each sale because items
+   can shift positions.
+7. If you sold loot in town, close Trade and start again from step 1.
+   Otherwise, double-click the red Craft Again portal and repeat from step 2.
 
 Keep the currencies intact during farming. Leave Reroll, Raise and Temper
 untouched.
@@ -38,10 +45,5 @@ untouched.
 - The prior window layout had a wagon on the left and a main tent on the right
   on the way to Charsi. From the last checkpoint, the next movement was toward
   the upper left, then Charsi. Verify where the hero is first.
-- Trade uses the held-item interaction. Click a crafted item in the inventory,
-  then click an empty square in the merchant's grid. The empty inventory and
-  increased gold confirm the sale. Repeat for any additional items. Equipped
-  items and stash contents are outside the inventory grid.
-- On the final base screen, leave the game at the draft and hand control back
-  with the verified Hatred total and matching card. The draft pool and target
-  affix odds are outside this handoff.
+- During farming, skip progress reports. Report only when the player's
+  current stop condition is met, with the matching slot and Reroll balance.
